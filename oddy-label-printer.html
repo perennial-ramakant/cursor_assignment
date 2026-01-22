@@ -1,0 +1,1160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oddy ST-84 Label Print App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .control-panel {
+            position: fixed;
+            left: 20px;
+            top: 20px;
+            width: 350px;
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+            max-height: calc(100vh - 40px);
+            z-index: 1000;
+        }
+
+        .preview-area {
+            flex: 1;
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: auto;
+            margin-left: 370px;
+        }
+
+        h1 {
+            color: #208080;
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .section {
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .section:last-child {
+            border-bottom: none;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #208080;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: #333;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="color"],
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        input[type="color"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #208080;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #208080;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            margin-bottom: 8px;
+        }
+
+        .btn-primary {
+            background: #208080;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1a6666;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(32, 128, 128, 0.3);
+        }
+
+        .btn-secondary {
+            background: #e8f5f5;
+            color: #208080;
+        }
+
+        .btn-secondary:hover {
+            background: #d0ebeb;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .mode-toggle {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .mode-btn.active {
+            background: #208080;
+            color: white;
+            border-color: #208080;
+        }
+
+        .row-item {
+            background: #f9f9f9;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 12px;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr 80px 40px;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .row-item input {
+            padding: 8px;
+            font-size: 13px;
+        }
+
+        .row-item .color-picker-wrapper {
+            position: relative;
+        }
+
+        .row-item input[type="color"] {
+            height: 40px;
+            cursor: pointer;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            line-height: 1;
+            transition: background 0.2s;
+        }
+
+        .delete-btn:hover {
+            background: #c82333;
+        }
+
+        .bulk-input {
+            width: 100%;
+            min-height: 150px;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            resize: vertical;
+        }
+
+        .bulk-input:focus {
+            outline: none;
+            border-color: #208080;
+        }
+
+        .stats {
+            background: #e8f5f5;
+            padding: 16px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+        }
+
+        .stats-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .stats-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .stats-label {
+            color: #666;
+        }
+
+        .stats-value {
+            font-weight: 600;
+            color: #208080;
+        }
+
+        .preview-container {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            min-height: 400px;
+        }
+
+        .preview-page {
+            background: white;
+            width: 210mm;
+            height: 297mm;
+            margin: 0 auto 20px;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transform-origin: top center;
+        }
+
+        .preview-label {
+            position: absolute;
+            width: 46mm;
+            height: 11mm;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px 4px;
+            font-size: 6px;
+            overflow: hidden;
+            box-sizing: border-box;
+            margin: 0;
+            border: none;
+            border-radius: 1.5mm;
+        }
+
+        .preview-label::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 1.5mm;
+            pointer-events: none;
+            box-sizing: border-box;
+        }
+
+        .preview-label-content {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            position: relative;
+            padding-right: 15px;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        .preview-label-content.barcode-mode {
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0;
+        }
+
+        .preview-label-text {
+            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .preview-label-size {
+            font-weight: bold;
+            font-size: 2.6em;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 0 5px;
+            width: 48px;
+            flex-shrink: 0;
+            color: white;
+            box-sizing: border-box;
+            border-top-left-radius: 1.5mm;
+            border-bottom-left-radius: 1.5mm;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .preview-label-brand-below-price {
+            font-size: 0.6em;
+            line-height: 1.2;
+            margin-top: 2px;
+            text-align: center;
+            width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            letter-spacing: 1.5px;
+        }
+
+        .preview-label-middle {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .preview-label-price {
+            color: #000000;
+            padding: 2px 0;
+            text-align: center;
+            width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 2.2em;
+            font-weight: 600;
+        }
+
+        .preview-label-barcode {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            height: 35px;
+            overflow: hidden;
+        }
+
+        .preview-label-barcode svg,
+        .preview-label-barcode canvas {
+            max-width: 100%;
+            height: 100%;
+            display: block;
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: crisp-edges;
+        }
+
+        .preview-label-barcode-text {
+            font-size: 0.65em;
+            margin-top: 1px;
+            letter-spacing: 0.5px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .preview-label-color-bar {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 15px;
+            border-top-right-radius: 1.5mm;
+            border-bottom-right-radius: 1.5mm;
+        }
+
+        .preview-page-number {
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 14px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .no-preview {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+            font-size: 16px;
+        }
+
+        .scale-control {
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .scale-control input {
+            flex: 1;
+        }
+
+        .scale-value {
+            font-size: 14px;
+            color: #666;
+            min-width: 60px;
+        }
+
+        @media (max-width: 1200px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .control-panel {
+                position: relative;
+                left: auto;
+                top: auto;
+                width: 100%;
+                max-height: none;
+            }
+
+            .preview-area {
+                margin-left: 0;
+            }
+
+            .preview-page {
+                transform: scale(0.5);
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+
+            .container {
+                padding: 0;
+                gap: 0;
+            }
+
+            .control-panel {
+                display: none;
+            }
+
+            .preview-area {
+                padding: 0;
+                box-shadow: none;
+            }
+
+            .preview-container {
+                padding: 0;
+                background: white;
+            }
+
+            .preview-page {
+                width: 210mm;
+                height: 297mm;
+                margin: 0;
+                page-break-after: always;
+                box-shadow: none;
+                transform: none !important;
+            }
+
+            .preview-page:last-child {
+                page-break-after: auto;
+            }
+
+            .preview-page-number {
+                display: none;
+            }
+
+            .scale-control {
+                display: none;
+            }
+
+            @page {
+                size: A4;
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="control-panel">
+            <h1>Oddy ST-84 Label Printer</h1>
+            <p class="subtitle">84 labels per A4 sheet (46mm × 11mm)</p>
+
+            <div class="section">
+                <div class="section-title">Settings</div>
+                <div class="form-group">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="show-barcode">
+                        <label for="show-barcode">Show Barcode</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Mode</div>
+                <div class="mode-toggle">
+                    <button class="mode-btn active" data-mode="single">Single Mode</button>
+                    <button class="mode-btn" data-mode="bulk">Bulk Mode</button>
+                </div>
+            </div>
+
+            <div class="section" id="single-mode-section">
+                <div class="section-title">Label Rows</div>
+                <div id="rows-container"></div>
+                <button class="btn btn-secondary" id="add-row-btn">+ Add Row</button>
+            </div>
+
+            <div class="section" id="bulk-mode-section" style="display: none;">
+                <div class="section-title">CSV Input</div>
+                <textarea class="bulk-input" id="bulk-input" placeholder="Size, Price, Color, Count&#10;M, 599, #FF0000, 5&#10;L, 799, #0000FF, 3"></textarea>
+                <p style="font-size: 12px; color: #666; margin-top: 8px;" id="bulk-format-text">Format: Size, Price, Color (hex), Count (one per line)</p>
+            </div>
+
+            <div class="section">
+                <div class="section-title">Global Settings</div>
+                <div class="form-group">
+                    <label>Brand Name</label>
+                    <input type="text" id="brand-name" value="Navya Clothingo" placeholder="Brand name">
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="stats">
+                    <div class="stats-item">
+                        <span class="stats-label">Total Labels:</span>
+                        <span class="stats-value" id="total-labels">0</span>
+                    </div>
+                    <div class="stats-item">
+                        <span class="stats-label">Total Pages:</span>
+                        <span class="stats-value" id="total-pages">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <button class="btn btn-primary" id="generate-btn">Generate Labels</button>
+                <button class="btn btn-primary" id="print-btn">Print</button>
+                <button class="btn btn-danger" id="clear-btn">Clear All</button>
+            </div>
+        </div>
+
+        <div class="preview-area">
+            <div class="scale-control">
+                <label>Preview Scale:</label>
+                <input type="range" id="scale-slider" min="0.3" max="1" step="0.1" value="1">
+                <span class="scale-value" id="scale-value">100%</span>
+            </div>
+            <div class="preview-container" id="preview-container">
+                <div class="no-preview">Click "Generate Labels" to see preview</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Constants for Oddy ST-84 label sheet (updated to match measured sheet)
+        const PAGE_WIDTH_MM = 210;
+        const PAGE_HEIGHT_MM = 297;
+        const LABEL_WIDTH_MM = 46;
+        const LABEL_HEIGHT_MM = 11;
+        // First row starts at 19mm from the top
+        const TOP_MARGIN_MM = 19;
+        // Bottom margin is implied by total height; kept here for reference
+        const BOTTOM_MARGIN_MM = 18;
+        // Left/right sheet margins ~5mm
+        const LEFT_MARGIN_MM = 5;
+        const RIGHT_MARGIN_MM = 5;
+        // Vertical pitch = label height + 1.5mm gap between rows (exactly 1.5mm spacing)
+        const VERTICAL_PITCH_MM = LABEL_HEIGHT_MM + 1.5; // 11mm + 1.5mm = 12.5mm
+        // Horizontal pitch = label width + 5mm gap between columns
+        const HORIZONTAL_PITCH_MM = LABEL_WIDTH_MM + 5; // 51mm
+        const LABELS_PER_PAGE = 84;
+        const COLS = 4;
+        const ROWS = 21;
+
+        // State
+        let currentMode = 'single';
+        let labelData = [];
+        let rows = [];
+
+        // DOM Elements
+        const modeBtns = document.querySelectorAll('.mode-btn');
+        const singleModeSection = document.getElementById('single-mode-section');
+        const bulkModeSection = document.getElementById('bulk-mode-section');
+        const rowsContainer = document.getElementById('rows-container');
+        const addRowBtn = document.getElementById('add-row-btn');
+        const generateBtn = document.getElementById('generate-btn');
+        const printBtn = document.getElementById('print-btn');
+        const clearBtn = document.getElementById('clear-btn');
+        const previewContainer = document.getElementById('preview-container');
+        const totalLabelsSpan = document.getElementById('total-labels');
+        const totalPagesSpan = document.getElementById('total-pages');
+        const scaleSlider = document.getElementById('scale-slider');
+        const scaleValue = document.getElementById('scale-value');
+
+        // Mode Toggle
+        modeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                modeBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentMode = btn.dataset.mode;
+                if (currentMode === 'single') {
+                    singleModeSection.style.display = 'block';
+                    bulkModeSection.style.display = 'none';
+                } else {
+                    singleModeSection.style.display = 'none';
+                    bulkModeSection.style.display = 'block';
+                }
+            });
+        });
+
+        // Barcode Checkbox Toggle
+        const showBarcodeCheckbox = document.getElementById('show-barcode');
+        const bulkInput = document.getElementById('bulk-input');
+        const bulkFormatText = document.getElementById('bulk-format-text');
+        
+        showBarcodeCheckbox.addEventListener('change', (e) => {
+            if (e.target.checked) {
+                bulkInput.placeholder = 'Barcode Data, Count\n1234567890, 5\n9876543210, 3';
+                bulkFormatText.textContent = 'Format: Barcode Data, Count (one per line)';
+            } else {
+                bulkInput.placeholder = 'Size, Price, Color, Count\nM, 599, #FF0000, 5\nL, 799, #0000FF, 3';
+                bulkFormatText.textContent = 'Format: Size, Price, Color (hex), Count (one per line)';
+            }
+            renderRows();
+        });
+
+        // Add Row
+        addRowBtn.addEventListener('click', () => {
+            addRow();
+        });
+
+        function addRow() {
+            const row = {
+                id: Date.now(),
+                size: '',
+                price: '',
+                color: '#FF0000',
+                count: 1,
+                barcodeData: ''
+            };
+            rows.push(row);
+            renderRows();
+        }
+
+        function renderRows() {
+            const showBarcode = document.getElementById('show-barcode').checked;
+            rowsContainer.innerHTML = '';
+            rows.forEach(row => {
+                const rowEl = document.createElement('div');
+                rowEl.className = 'row-item';
+                
+                if (showBarcode) {
+                    // Barcode mode: only show barcode data and count
+                    rowEl.style.gridTemplateColumns = '1fr 80px 40px';
+                    rowEl.innerHTML = `
+                        <input type="text" placeholder="Barcode Data" value="${row.barcodeData}" data-field="barcodeData" data-id="${row.id}">
+                        <input type="number" placeholder="Count" min="1" value="${row.count}" data-field="count" data-id="${row.id}">
+                        <button class="delete-btn" data-id="${row.id}">×</button>
+                    `;
+                } else {
+                    // Normal mode: show size, price, color, count
+                    rowEl.style.gridTemplateColumns = '1fr 1fr 1fr 80px 40px';
+                    rowEl.innerHTML = `
+                        <input type="text" placeholder="Size" value="${row.size}" data-field="size" data-id="${row.id}">
+                        <input type="text" placeholder="Price" value="${row.price}" data-field="price" data-id="${row.id}">
+                        <div class="color-picker-wrapper">
+                            <input type="color" value="${row.color}" data-field="color" data-id="${row.id}">
+                        </div>
+                        <input type="number" placeholder="Count" min="1" value="${row.count}" data-field="count" data-id="${row.id}">
+                        <button class="delete-btn" data-id="${row.id}">×</button>
+                    `;
+                }
+                rowsContainer.appendChild(rowEl);
+            });
+
+            // Attach event listeners
+            rowsContainer.querySelectorAll('input').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const id = parseInt(e.target.dataset.id);
+                    const field = e.target.dataset.field;
+                    const row = rows.find(r => r.id === id);
+                    if (row) {
+                        if (field === 'count') {
+                            row[field] = parseInt(e.target.value) || 1;
+                        } else {
+                            row[field] = e.target.value;
+                        }
+                    }
+                });
+            });
+
+            rowsContainer.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const id = parseInt(e.target.dataset.id);
+                    rows = rows.filter(r => r.id !== id);
+                    renderRows();
+                });
+            });
+        }
+
+        // Generate Labels
+        generateBtn.addEventListener('click', () => {
+            labelData = [];
+            const showBarcode = document.getElementById('show-barcode').checked;
+            const brandName = document.getElementById('brand-name').value || '';
+            
+            if (currentMode === 'single') {
+                rows.forEach(row => {
+                    const count = parseInt(row.count) || 1;
+                    for (let i = 0; i < count; i++) {
+                        if (showBarcode) {
+                            labelData.push({
+                                barcode: true,
+                                barcodeData: row.barcodeData || '',
+                                brand: brandName
+                            });
+                        } else {
+                            labelData.push({
+                                barcode: false,
+                                size: (row.size || 'N/A').toUpperCase(),
+                                price: row.price || '0',
+                                color: row.color || '#000000',
+                                brand: brandName
+                            });
+                        }
+                    }
+                });
+            } else {
+                const bulkText = document.getElementById('bulk-input').value.trim();
+                if (bulkText) {
+                    const lines = bulkText.split('\n');
+                    lines.forEach(line => {
+                        const parts = line.split(',').map(p => p.trim());
+                        if (showBarcode) {
+                            if (parts.length >= 2) {
+                                const count = parseInt(parts[1]) || 1;
+                                for (let i = 0; i < count; i++) {
+                                    labelData.push({
+                                        barcode: true,
+                                        barcodeData: parts[0] || '',
+                                        brand: brandName
+                                    });
+                                }
+                            }
+                        } else {
+                            if (parts.length >= 4) {
+                                const count = parseInt(parts[3]) || 1;
+                                for (let i = 0; i < count; i++) {
+                                    labelData.push({
+                                        barcode: false,
+                                        size: (parts[0] || 'N/A').toUpperCase(),
+                                        price: parts[1] || '0',
+                                        color: parts[2] || '#000000',
+                                        brand: brandName
+                                    });
+                                }
+                            }
+                        }
+                    });
+                }
+            }
+
+            renderPreview();
+            updateStats();
+        });
+
+        // Render Preview
+        function renderPreview() {
+            if (labelData.length === 0) {
+                previewContainer.innerHTML = '<div class="no-preview">Click "Generate Labels" to see preview</div>';
+                return;
+            }
+
+            const totalPages = Math.ceil(labelData.length / LABELS_PER_PAGE);
+            const scale = parseFloat(scaleSlider.value);
+            
+            previewContainer.innerHTML = '';
+
+            for (let page = 0; page < totalPages; page++) {
+                const pageEl = document.createElement('div');
+                pageEl.className = 'preview-page';
+                pageEl.style.transform = `scale(${scale})`;
+                pageEl.style.transformOrigin = 'top center';
+
+                const startIdx = page * LABELS_PER_PAGE;
+                const endIdx = Math.min(startIdx + LABELS_PER_PAGE, labelData.length);
+
+                for (let i = startIdx; i < endIdx; i++) {
+                    const label = labelData[i];
+                    const labelIndex = i - startIdx;
+                    const col = labelIndex % COLS;
+                    const row = Math.floor(labelIndex / COLS);
+
+                    const x = LEFT_MARGIN_MM + (col * HORIZONTAL_PITCH_MM);
+                    const y = TOP_MARGIN_MM + (row * VERTICAL_PITCH_MM);
+
+                    const labelEl = createLabelElement(label, x, y);
+                    pageEl.appendChild(labelEl);
+                }
+
+                const pageNumber = document.createElement('div');
+                pageNumber.className = 'preview-page-number';
+                pageNumber.textContent = `Page ${page + 1} of ${totalPages}`;
+                pageEl.appendChild(pageNumber);
+
+                previewContainer.appendChild(pageEl);
+            }
+        }
+
+        // Code 128 Barcode Generator (Scannable) - Proper Implementation
+        // Each pattern is 11 modules: 3 bars + 3 spaces (6 elements total, alternating)
+        const CODE128_PATTERNS = [
+            [2,1,1,2,2,2], [2,2,1,1,2,2], [2,2,2,1,1,2], [1,1,2,2,1,2],
+            [1,1,2,2,2,1], [1,2,1,1,2,2], [1,2,2,1,1,2], [1,2,2,2,1,1],
+            [2,1,2,1,2,2], [2,1,2,2,1,2], [2,2,1,2,1,2], [1,1,1,2,2,2],
+            [1,1,2,1,2,2], [1,1,2,2,1,2], [1,2,1,1,1,2], [1,2,1,2,1,1],
+            [1,2,2,1,2,1], [2,1,1,1,2,2], [2,1,1,2,1,2], [2,1,1,2,2,1],
+            [2,1,2,1,1,2], [2,1,2,2,2,1], [2,2,1,1,1,2], [2,2,1,2,2,1],
+            [2,2,2,1,2,1], [1,1,2,1,1,2], [1,1,2,2,2,1], [1,2,1,1,2,1],
+            [1,2,2,1,1,1], [2,1,1,2,1,1], [2,1,2,1,1,1], [2,2,1,1,2,1],
+            [1,1,1,1,2,2], [1,1,1,2,1,2], [1,1,1,2,2,1], [1,1,2,1,2,1],
+            [1,2,1,1,1,1], [2,1,1,1,1,2], [2,1,1,1,2,1], [2,1,1,2,1,1],
+            [2,1,2,1,2,1], [2,2,1,1,1,1], [1,1,2,1,1,1], [1,2,1,2,1,2],
+            [2,1,1,1,2,2], [2,1,1,2,2,2], [2,2,1,1,2,2], [2,2,2,1,1,2],
+            [1,1,1,2,1,2], [1,1,2,1,2,2], [1,2,1,1,2,2], [1,2,2,1,1,2],
+            [2,1,2,1,1,2], [2,1,2,2,1,2], [2,2,1,2,1,2], [1,1,1,1,1,2],
+            [1,1,1,1,2,1], [1,1,1,2,1,1], [1,1,2,1,1,1], [1,2,1,1,1,1],
+            [2,1,1,1,1,1], [1,1,2,2,1,1], [1,2,1,1,2,1], [1,2,1,2,2,1],
+            [2,1,1,1,1,2], [2,1,1,1,2,2], [2,1,1,2,2,2], [2,1,2,2,2,2],
+            [2,2,1,1,1,1], [2,2,1,1,2,2], [2,2,1,2,2,2], [2,2,2,1,1,1],
+            [2,2,2,1,2,2], [2,2,2,2,1,2], [2,2,2,2,2,1], [1,1,1,2,2,2],
+            [1,1,2,1,1,2], [1,1,2,1,2,1], [1,1,2,2,1,1], [1,2,1,1,1,2],
+            [1,2,1,2,1,1], [1,2,2,1,2,1], [2,1,1,2,1,2], [2,1,2,1,2,2],
+            [2,2,1,2,1,1], [1,1,1,1,2,2], [1,1,2,2,2,2], [1,2,1,1,2,2],
+            [1,2,2,1,1,1], [2,1,1,1,2,1], [2,1,2,2,1,1], [2,2,1,1,1,1],
+            [2,2,2,2,1,1], [1,1,1,2,1,1], [1,1,2,2,1,2], [1,2,1,2,2,2],
+            [2,1,1,1,1,1], [2,1,2,1,1,1], [1,1,1,1,1,1], [1,1,1,2,2,1],
+            [1,1,2,1,1,1], [1,2,1,1,1,2], [1,2,2,2,1,1], [2,1,1,2,2,2],
+            [2,2,1,1,2,1], [2,2,1,2,1,1], [1,1,2,1,2,2], [1,2,1,2,1,2],
+            [2,1,2,1,1,1], [2,1,2,2,1,1], [1,1,1,2,2,2], [1,1,2,2,2,1]
+        ];
+        
+        const CODE128_CHARS_B = ' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const CODE128_START_B = 104; // Start code B value
+        const CODE128_STOP_PATTERN = [2,3,3,1,1,1,2]; // Stop pattern
+
+        // Code 39 Barcode - More Reliable and Widely Scannable
+        const CODE39 = {
+            '0': '101001101101', '1': '110100101011', '2': '101100101011', '3': '110110010101',
+            '4': '101001101011', '5': '110100110101', '6': '101100110101', '7': '101001011011',
+            '8': '110100101101', '9': '101100101101', 'A': '110101001011', 'B': '101101001011',
+            'C': '110110100101', 'D': '101011001011', 'E': '110101100101', 'F': '101101100101',
+            'G': '101010011011', 'H': '110101001101', 'I': '101101001101', 'J': '101011001101',
+            'K': '110101010011', 'L': '101101010011', 'M': '110110101001', 'N': '101011010011',
+            'O': '110101101001', 'P': '101101101001', 'Q': '101010110011', 'R': '110101011001',
+            'S': '101101011001', 'T': '101011011001', 'U': '110010101011', 'V': '100110101011',
+            'W': '110011010101', 'X': '100101101011', 'Y': '110010110101', 'Z': '100110110101',
+            '-': '100101011011', '.': '110010101101', ' ': '100110101101', '$': '100100100101',
+            '/': '100100101001', '+': '100101001001', '%': '101001001001', '*': '100101101101'
+        };
+
+        function generateScannableBarcode(data) {
+            if (!data || data.length === 0) return null;
+            
+            // Clean data - Code 39 supports: 0-9, A-Z, space, and -.$/+%
+            let cleanData = '';
+            const validChars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ -.$/+%';
+            for (let i = 0; i < data.length; i++) {
+                const char = data[i].toUpperCase();
+                if (validChars.indexOf(char) !== -1) {
+                    cleanData += char;
+                }
+            }
+            
+            if (cleanData.length === 0) return null;
+            
+            // Build barcode pattern - Code 39 uses 1 for narrow, 2 for wide
+            let pattern = [];
+            
+            // Start character (*)
+            if (CODE39['*']) {
+                pattern.push(...CODE39['*'].split('').map(c => c === '1' ? 1 : 2));
+            }
+            
+            // Add narrow space between characters
+            pattern.push(1);
+            
+            // Add data characters
+            for (let i = 0; i < cleanData.length; i++) {
+                const char = cleanData[i];
+                if (CODE39[char]) {
+                    pattern.push(...CODE39[char].split('').map(c => c === '1' ? 1 : 2));
+                    // Add narrow space between characters
+                    if (i < cleanData.length - 1) {
+                        pattern.push(1);
+                    }
+                }
+            }
+            
+            // Stop character (*)
+            pattern.push(1); // Space before stop
+            if (CODE39['*']) {
+                pattern.push(...CODE39['*'].split('').map(c => c === '1' ? 1 : 2));
+            }
+            
+            return pattern;
+        }
+
+        function createBarcodeSVG(data) {
+            const pattern = generateScannableBarcode(data);
+            if (!pattern) return null;
+            
+            // Use canvas for crisp rendering
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            const narrowWidth = 2; // Narrow bar/space width
+            const wideWidth = 4; // Wide bar/space width (2x narrow)
+            const barHeight = 30; // Bar height (increased for better visibility)
+            let x = 0;
+            let totalWidth = 0;
+            
+            // Calculate total width
+            pattern.forEach(module => {
+                totalWidth += (module === 1 ? narrowWidth : wideWidth);
+            });
+            
+            // Set canvas size with higher resolution for better quality
+            const scale = 2; // Scale factor for better quality
+            canvas.width = totalWidth * scale;
+            canvas.height = barHeight * scale;
+            ctx.scale(scale, scale);
+            
+            // Fill white background
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, totalWidth, barHeight);
+            
+            // Draw bars and spaces - pattern alternates: bar, space, bar, space...
+            ctx.fillStyle = '#000000';
+            pattern.forEach((module, index) => {
+                const width = module === 1 ? narrowWidth : wideWidth;
+                if (index % 2 === 0) { // Even index = bar
+                    ctx.fillRect(x, 0, width, barHeight);
+                }
+                x += width;
+            });
+            
+            // Convert canvas to SVG for better scaling
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('width', '100%');
+            svg.setAttribute('height', barHeight);
+            svg.setAttribute('viewBox', `0 0 ${totalWidth} ${barHeight}`);
+            svg.setAttribute('preserveAspectRatio', 'none');
+            
+            const image = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+            image.setAttribute('href', canvas.toDataURL('image/png'));
+            image.setAttribute('width', totalWidth);
+            image.setAttribute('height', barHeight);
+            svg.appendChild(image);
+            
+            return svg;
+        }
+
+        function createLabelElement(label, x, y) {
+            const labelEl = document.createElement('div');
+            labelEl.className = 'preview-label';
+            labelEl.style.left = `${x}mm`;
+            labelEl.style.top = `${y}mm`;
+            labelEl.style.width = `${LABEL_WIDTH_MM}mm`;
+            labelEl.style.height = `${LABEL_HEIGHT_MM}mm`;
+            
+            // Use default values (removed from UI)
+            const fontSize = 6;
+            const bgColor = '#FFFFFF';
+            
+            labelEl.style.fontSize = `${fontSize}px`;
+            labelEl.style.backgroundColor = bgColor;
+
+            const content = document.createElement('div');
+            content.className = 'preview-label-content';
+
+            if (label.barcode) {
+                // Barcode mode: show scannable barcode, barcode data, and brand name (no margins)
+                content.className = 'preview-label-content barcode-mode';
+                
+                const barcodeContainer = document.createElement('div');
+                barcodeContainer.className = 'preview-label-barcode';
+                
+                if (label.barcodeData) {
+                    const barcodeSVG = createBarcodeSVG(label.barcodeData);
+                    if (barcodeSVG) {
+                        barcodeContainer.appendChild(barcodeSVG);
+                    }
+                }
+                
+                content.appendChild(barcodeContainer);
+                
+                if (label.barcodeData) {
+                    const barcodeText = document.createElement('div');
+                    barcodeText.className = 'preview-label-text preview-label-barcode-text';
+                    barcodeText.textContent = label.barcodeData;
+                    content.appendChild(barcodeText);
+                }
+            } else {
+                // Normal mode: size on left with brand below, price in middle
+                // Size section on the left (full height, with size and brand)
+                const sizeSection = document.createElement('div');
+                sizeSection.className = 'preview-label-size';
+                // Set background color to match color bar
+                if (label.color) {
+                    sizeSection.style.backgroundColor = label.color;
+                }
+                
+                sizeSection.textContent = (label.size || 'N/A').toUpperCase();
+                
+                content.appendChild(sizeSection);
+
+                // Middle section with price and brand
+                const middleSection = document.createElement('div');
+                middleSection.className = 'preview-label-middle';
+
+                const priceText = document.createElement('div');
+                priceText.className = 'preview-label-text preview-label-price';
+                priceText.textContent = `₹${label.price || '0'}/-`;
+                middleSection.appendChild(priceText);
+
+                if (label.brand) {
+                    const brandText = document.createElement('div');
+                    brandText.className = 'preview-label-brand-below-price';
+                    brandText.textContent = label.brand;
+                    middleSection.appendChild(brandText);
+                }
+
+                content.appendChild(middleSection);
+            }
+
+            labelEl.appendChild(content);
+
+            // Only show color bar in normal mode (not barcode mode)
+            if (!label.barcode && label.color) {
+                const colorBar = document.createElement('div');
+                colorBar.className = 'preview-label-color-bar';
+                colorBar.style.backgroundColor = label.color;
+                labelEl.appendChild(colorBar);
+            }
+
+            return labelEl;
+        }
+
+        // Update Stats
+        function updateStats() {
+            totalLabelsSpan.textContent = labelData.length;
+            totalPagesSpan.textContent = Math.ceil(labelData.length / LABELS_PER_PAGE);
+        }
+
+        // Scale Slider
+        scaleSlider.addEventListener('input', (e) => {
+            const scale = parseFloat(e.target.value);
+            scaleValue.textContent = `${Math.round(scale * 100)}%`;
+            const pages = previewContainer.querySelectorAll('.preview-page');
+            pages.forEach(page => {
+                page.style.transform = `scale(${scale})`;
+            });
+        });
+
+        // Print
+        printBtn.addEventListener('click', () => {
+            if (labelData.length === 0) {
+                alert('Please generate labels first!');
+                return;
+            }
+            window.print();
+        });
+
+        // Clear All
+        clearBtn.addEventListener('click', () => {
+            if (confirm('Are you sure you want to clear everything?')) {
+                rows = [];
+                labelData = [];
+                document.getElementById('brand-name').value = 'Navya Clothingo';
+                document.getElementById('show-barcode').checked = false;
+                document.getElementById('bulk-input').value = '';
+                bulkInput.placeholder = 'Size, Price, Color, Count\nM, 599, #FF0000, 5\nL, 799, #0000FF, 3';
+                bulkFormatText.textContent = 'Format: Size, Price, Color (hex), Count (one per line)';
+                renderRows();
+                renderPreview();
+                updateStats();
+            }
+        });
+
+
+        // Initialize
+        addRow();
+    </script>
+</body>
+</html>
+
